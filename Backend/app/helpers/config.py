@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_MB: int = 50
     ALLOWED_FILE_TYPES: list[str] = ["pdf", "txt", "py"]
 
+
     # ── Embeddings 
     EMBEDDING_DIM: int = 768
     EMBEDDING_MODEL_NAME: str = "intfloat/multilingual-e5-base"  

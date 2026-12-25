@@ -10,6 +10,7 @@ from .auth import get_current_user
 from enums import ROLE_RANK, UserRole
 from models import User
 from models import WorkspaceMember
+from models.workspace import Workspace
 
 
 def _forbidden(reason: str) -> HTTPException:
@@ -34,9 +35,12 @@ def require_workspace_role(min_role: UserRole) -> Callable[..., WorkspaceMember]
         user: User = Depends(get_current_user),
     ) -> WorkspaceMember:
         member = db.scalar(
-            select(WorkspaceMember).where(
+            select(WorkspaceMember)
+            .join(Workspace, Workspace.id == WorkspaceMember.workspace_id)
+            .where(
                 WorkspaceMember.workspace_id == workspace_id,
                 WorkspaceMember.user_id == user.id,
+                Workspace.deleted_at.is_(None),
             )
         )
         if member is None:

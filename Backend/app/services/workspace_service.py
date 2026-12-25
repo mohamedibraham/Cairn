@@ -98,6 +98,8 @@ def update_workspace(
 def soft_delete_workspace(db: Session, workspace_id: uuid.UUID, member: WorkspaceMember) -> None:
     workspace = db.get(Workspace, workspace_id)
     workspace.deleted_at = func.now()
+    if workspace.invite is not None:
+        workspace.invite.revoked_at = func.now()
     log_activity(
         db, workspace_id=workspace_id, actor_id=member.user_id,
         action="workspace.deleted", target_type="workspace", target_id=workspace_id,

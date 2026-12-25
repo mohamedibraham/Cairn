@@ -21,6 +21,14 @@ def list_members(
     return membership_service.list_members(db, member.workspace_id)
 
 
+@router.post("/leave", status_code=204)
+def leave_workspace(
+    db: Session = Depends(get_db),
+    member: WorkspaceMember = Depends(require_workspace_role(UserRole.VIEWER)),
+):
+    membership_service.leave_workspace(db, member)
+
+
 @router.patch("/{member_id}", response_model=WorkspaceMemberRead)
 def update_member_role(
     member_id: uuid.UUID,

@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from enums import UserRole
-from models.workspace import WorkspaceMember
+from models.workspace import Workspace, WorkspaceMember
 from schemas.workspace import WorkspaceMemberRead
 from services.activity_log_service import log_activity
 
@@ -73,4 +73,20 @@ def remove_member(
         metadata={"user_id": str(target.user_id), "role": target.role.value},
     )
     db.delete(target)
+    db.commit()
+
+
+def leave_workspace(db: Session, member: WorkspaceMember) -> None:
+    workspace = db.get(Workspace, member.workspace_id)
+    if workspace.owner_id == member.user_id:
+        raise _bad_request("OWNER_CANNOT_LEAVE", "The workspace creator cannot leave. Delete the workspace instead")
+    if member.role == UserRole.OWNER and _owner_count(db, member.workspace_id) <= 1:
+        raise _bad_request("LAST_OWNER", "Workspace must keep at least one Owner")
+
+    log_activity(
+        db, workspace_id=member.workspace_id, actor_id=member.user_id,
+        action="member.left", target_type="workspace_member", target_id=member.id,
+        metadata={"role": member.role.value},
+    )
+    db.delete(member)
     db.commit()

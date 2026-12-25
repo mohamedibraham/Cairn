@@ -6,6 +6,7 @@ _ACTION_TEXT = {
     "member.joined": "joined the workspace",
     "member.role_changed": "changed a member's role",
     "member.removed": "removed a member",
+    "member.left": "left the workspace",
     "invite.created": "generated the share link",
     "invite.generated": "generated the share link",
     "invite.regenerated": "regenerated the share link",

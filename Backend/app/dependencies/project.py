@@ -26,7 +26,7 @@ def require_project_role(min_role: UserRole) -> Callable[..., ProjectContext]:
         user: User = Depends(get_current_user),
     ) -> ProjectContext:
         project = db.get(Project, project_id)
-        if project is None or project.deleted_at is not None:
+        if project is None or project.deleted_at is not None or project.workspace.deleted_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail={
                 "error": {"code": "PROJECT_NOT_FOUND", "message": "Project not found"}
             })
