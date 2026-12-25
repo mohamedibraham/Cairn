@@ -1,4 +1,12 @@
-Frontend/
+# Frontend
+Frontend/node_modules/
+Frontend/.output/
+Frontend/.nitro/
+Frontend/.tanstack/
+Frontend/.env
+
+# Local uploads and embedding cache
+Backend/app/storage/
 
 
 __pycache__/
@@ -24,11 +32,9 @@ infrastructure/.env
 infrastructure/secrets/
 !infrastructure/secrets/*.example
 *.pem
+infrastructure/docker/postgres/.env.postgres
 *.key
 
-
-Backend/alembic.ini
-!Backend/alembic.example.ini
 
 
 
@@ -54,4 +60,3 @@ Thumbs.db
 
 
 *.pid
-
