@@ -93,6 +93,8 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      frontend:
+        condition: service_healthy
     ports:
       - "80:80"
     volumes:
@@ -209,4 +211,21 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     networks: [monitoring-net]
+    logging: *default-logging
+
+#________________________ # service : Frontend # _________________________________________
+
+  frontend:
+    build:
+      context: ../Frontend
+    image: cairn-frontend:local
+    container_name: cairn_frontend
+    restart: unless-stopped
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [app-net]
     logging: *default-logging
